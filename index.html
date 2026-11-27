@@ -63,10 +63,82 @@
         details.quiz-item summary::after { content: '👉 정답 확인'; font-size: 0.8rem; color: var(--primary-light); font-weight: 700; }
         details[open].quiz-item summary::after { content: '닫기'; color: var(--text-sub); }
         .quiz-answer-content { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 0.9rem; color: var(--accent); font-weight: 700; }
+
+        /* Password Lock Screen */
+        #auth-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #1e3a8a, #0f172a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+        .auth-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 360px;
+            border-radius: 20px;
+            padding: 32px 24px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+        }
+        .auth-icon { font-size: 2.5rem; margin-bottom: 12px; }
+        .auth-card h2 { font-size: 1.25rem; color: var(--primary); margin-bottom: 6px; font-weight: 800; }
+        .auth-card p { font-size: 0.88rem; color: var(--text-sub); margin-bottom: 20px; }
+        .auth-input {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 1.25rem;
+            text-align: center;
+            letter-spacing: 8px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            outline: none;
+            margin-bottom: 12px;
+            transition: 0.2s;
+        }
+        .auth-input:focus { border-color: var(--primary-light); }
+        .auth-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .auth-btn:hover { opacity: 0.95; }
+        .auth-error {
+            color: #dc2626;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 10px;
+            display: none;
+        }
+        #main-app { display: none; }
     </style>
 </head>
 <body>
-    <div class="container">
+    <!-- 비밀번호 잠금 화면 -->
+    <div id="auth-overlay">
+        <div class="auth-card">
+            <div class="auth-icon">🔒</div>
+            <h2>Dunhill's Everyday English</h2>
+            <p>열람을 위해 비밀번호를 입력해 주세요.</p>
+            <form onsubmit="checkPassword(event)">
+                <input type="password" id="pw-input" class="auth-input" placeholder="••••" inputmode="numeric" maxlength="10" autofocus required>
+                <button type="submit" class="auth-btn">입장하기</button>
+                <div id="pw-error" class="auth-error">비밀번호가 일치하지 않습니다.</div>
+            </form>
+        </div>
+    </div>
+
+    <div class="container" id="main-app">
         <header>
             <h1>🇲🇾 Dunhill's Everyday English</h1>
             <p>Sunway International School 학부모 실전 회화</p>
@@ -2993,8 +3065,31 @@
         </main>
     </div>
 
-    <!-- Web Speech TTS 엔진 -->
+    <!-- 비밀번호 확인 및 Web Speech TTS 엔진 -->
     <script>
+        function unlockPage() {
+            document.getElementById('auth-overlay').style.display = 'none';
+            document.getElementById('main-app').style.display = 'block';
+        }
+
+        function checkPassword(e) {
+            e.preventDefault();
+            const val = document.getElementById('pw-input').value.trim();
+            if (val === '1111') {
+                sessionStorage.setItem('dunhill_eng_auth', '1');
+                unlockPage();
+            } else {
+                const err = document.getElementById('pw-error');
+                err.style.display = 'block';
+                document.getElementById('pw-input').value = '';
+                document.getElementById('pw-input').focus();
+            }
+        }
+
+        if (sessionStorage.getItem('dunhill_eng_auth') === '1') {
+            unlockPage();
+        }
+
         function playAudio(text) {
             if ('speechSynthesis' in window) {
                 window.speechSynthesis.cancel();
